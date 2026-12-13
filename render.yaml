@@ -1,0 +1,56 @@
+# Render Blueprint: New → Blueprint → pick this repo. Free plan.
+services:
+  - type: web
+    name: carekagaz-api
+    runtime: python
+    plan: free
+    region: singapore  # closest free region to India and the Tokyo database
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.7
+      - key: AI_PROVIDER
+        value: gemini
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash
+      - key: GEMINI_FALLBACK_MODELS
+        value: gemini-3.5-flash-lite
+      # Google refuses Gemini calls from Singapore, so they go through the relay below.
+      - key: GEMINI_BASE_URL
+        value: https://carekagaz-ai-relay.onrender.com
+      - key: CORS_ORIGINS
+        value: https://carekagaz.expo.app,http://localhost:8081
+      # Secrets: Render asks for these when you create the Blueprint.
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_KEY
+        sync: false
+      # Daily reminder email: shared with the Apps Script that sends it.
+      - key: CRON_SECRET
+        sync: false
+      # Master key that encrypts every user's files and private text (from backend/.env).
+      # Must stay the same forever: losing or changing it makes stored documents unreadable.
+      - key: ENCRYPTION_KEY
+        sync: false
+      # Apps Script web app that emails one-time codes (scripts/reminders.gs, step 3).
+      - key: MAIL_URL
+        sync: false
+
+  # Passes Gemini calls through from a region Google accepts. Holds no keys.
+  - type: web
+    name: carekagaz-ai-relay
+    runtime: python
+    plan: free
+    region: oregon
+    rootDir: relay
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.7

@@ -1,0 +1,25 @@
+{
+  "cli": {
+    "version": ">= 16.0.0",
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "preview": {
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://carekagaz-api.onrender.com",
+        "EXPO_PUBLIC_SUPABASE_KEY": "sb_publishable_99YrDmAKuBwsnUCBq8a9cg_-RtDJuc6"
+      }
+    },
+    "production": {
+      "autoIncrement": true,
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://carekagaz-api.onrender.com",
+        "EXPO_PUBLIC_SUPABASE_KEY": "sb_publishable_99YrDmAKuBwsnUCBq8a9cg_-RtDJuc6"
+      }
+    }
+  }
+}
